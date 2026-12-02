@@ -1,6 +1,6 @@
 # App Structure
 
-Hebrew RTL task-management application (**לוח מעקב משימות**). Users work on **boards** (projects) containing tasks, optional subtasks, custom columns, and shared sticky notes.
+Hebrew RTL task-management application (**לוח מעקב משימות**). Users work on **boards** (projects) containing tasks, optional subtasks, custom columns, shared sticky notes, and timeline roadmaps.
 
 **Related documentation**
 
@@ -17,6 +17,7 @@ Hebrew RTL task-management application (**לוח מעקב משימות**). Users
 |-------|---------|--------|
 | `/` | Login screen, or main task board when authenticated | All users |
 | `/notes?project={id}` | Sticky notes canvas for a board | Users with board access |
+| `/roadmaps?project={id}&roadmap={id}` | Timeline roadmaps of a board (English, left to right) | Users with board access |
 | `/users` | User administration | Admins only |
 
 The home page resolves the active board from the `?project=` query parameter or the `activeProjectId` cookie. Unauthenticated users see the login form only.
@@ -27,8 +28,8 @@ The home page resolves the active board from the `?project=` query parameter or 
 
 | Role | UI label | Description |
 |------|----------|-------------|
-| `admin` | מנהל | Full create/edit/delete on tasks, boards, columns, notes, and users |
-| `user` | צופה | Read-only task board and notes; can filter, search, and collapse rows |
+| `admin` | מנהל | Full create/edit/delete on tasks, boards, columns, notes, roadmaps, and users |
+| `user` | צופה | Read-only task board, notes, and roadmaps; can filter, search, and collapse rows |
 
 Board visibility for viewers is controlled by `allowedProjectIds` on the user account (see [Architecture](ARCHITECTURE.md)).
 
@@ -53,6 +54,7 @@ Board visibility for viewers is controlled by `allowedProjectIds` on the user ac
 ### Task board toolbar
 
 - **Notes icon** — link to `/notes?project={id}` with badge showing note count
+- **Roadmaps icon** — next to the notes icon; link to `/roadmaps?project={id}` with badge showing roadmap count
 - **Bulk bar** — select all checkbox, import/export menu (⋮, admin only), close-all and delete actions when rows are selected
 
 ### Filters (`FiltersBar`)
@@ -162,6 +164,29 @@ Separate from per-task **notes** in the table. Shared sticky notes on `/notes`.
 
 ---
 
+## Roadmaps (timeline)
+
+Shared timeline roadmaps on `/roadmaps`, any number per board. Rows run down the side, time columns (days or months) run left to right, and each row holds colored bars and ★ milestones. Unlike the rest of the app this page is **English and left to right**.
+
+| Capability | Admin | Viewer |
+|------------|-------|--------|
+| Open any roadmap of the board | Yes | Yes |
+| Show / hide rows | Yes (saved with the roadmap) | Yes (own screen only) |
+| Create / delete a roadmap | Yes (takes effect at once) | No |
+| Rename, switch days / months, change the date range | Yes | No |
+| Add, edit, reorder, remove rows | Yes | No |
+| Add, edit, remove bars and milestones | Yes (click a row, or click the item) | No |
+| Drag a bar to move it, pull its ends to resize | Yes | No |
+
+- **Explicit save:** everything inside a roadmap is edited as a local draft and is written only when the admin presses **Save**. An "Unsaved changes" tag shows while the draft differs from the stored roadmap.
+- **Unsaved-changes guard:** switching roadmap, creating a new one, or going back to the board with unsaved changes asks Save / Discard / Cancel; closing or reloading the tab triggers the browser's own warning. Header links (user management, logout) are not guarded.
+- **Two editors:** a save is refused if someone else saved the same roadmap in the meantime; the editor is told to reload.
+- A bar has a title, start and end date (any day, also in month view), color, optional owner and optional description (shown as a tooltip). A milestone has a title and a date.
+- **Right click** on a bar or milestone (admins and viewers) opens a details card: title, dates and length, row, owner, description. It closes on a click elsewhere, Escape, or scrolling.
+- Bars that overlap in one row are stacked so none is covered. Items outside the shown range are kept but not drawn.
+
+---
+
 ## User management (`/users`)
 
 | Action | Description |
@@ -212,6 +237,11 @@ Import **appends** tasks; it does not replace existing data. Format is documente
 | Sticky note content | 2000 characters |
 | Sticky note width | 160–520 px (default 240) |
 | Sticky note height | 100–520 px (default 120) |
+| Roadmap name | 80 characters |
+| Roadmap rows | 30 per roadmap; row name 40 characters |
+| Roadmap bars / milestones | 100 of each per row; title 80 characters |
+| Roadmap bar owner / description | 40 / 500 characters |
+| Roadmap date range | 366 days in day view; 60 months in month view |
 
 ---
 
@@ -224,6 +254,7 @@ Import **appends** tasks; it does not replace existing data. Format is documente
 | Task | Work item; may have one level of subtasks |
 | CustomColumn | Optional typed column definition per board |
 | BoardNote | Shared sticky note on the notes page |
+| Roadmap | Shared timeline of a board: rows holding bars and milestones |
 | VisitorSession | Anonymous online-presence session |
 | PresenceResource | Assignable display name or avatar for presence |
 

@@ -146,6 +146,7 @@ flowchart TB
 | `/` | `page.tsx` | `EmptyProjectsPage` | No projects |
 | `/` | `page.tsx` | `TaskTracker` | Has projects |
 | `/notes` | `notes/page.tsx` | `BoardNotesPage` | Authenticated + board access |
+| `/roadmaps` | `roadmaps/page.tsx` | `RoadmapsPage` | Authenticated + board access |
 | `/users` | `users/page.tsx` | `UsersAdminPage` | Admin only |
 
 ---
@@ -272,6 +273,7 @@ TaskTracker
 │   ├── EditProjectModal
 │   └── DeleteProjectModal
 ├── Link (notes icon + badge)
+├── Link (roadmaps icon + badge)
 ├── MetricsDashboard
 ├── FiltersBar
 ├── SubtaskBulkBar
@@ -339,6 +341,7 @@ All files under `src/components/` (~50 components):
 | `AddTaskModal` | Subtask / modal add | Yes |
 | `AddTaskTableRow` | Table bottom inline add | Yes |
 | `BoardNotesPage` | `/notes` | — |
+| `RoadmapsPage` | `/roadmaps` | — |
 | `CreateProjectModal` | ProjectListBar | Yes |
 | `CreateUserModal` | Users admin | Yes |
 | `CustomColumnHeader` | Table header | Yes (delete/reorder) |
@@ -413,11 +416,12 @@ All files under `src/components/` (~50 components):
 | `taskToDelete`, `editField`, `deleteSelectedOpen` | Modal targets |
 | `addTaskExpanded` | Inline add row |
 | `boardNotesCount` | Notes icon badge |
+| `roadmapsCount` | Roadmaps icon badge |
 | `noteTimers`, `customFieldTimers` | Debounced PATCH refs |
 
 Child components are **presentational** — they receive callbacks and render UI. No task data fetching inside table/card components.
 
-`BoardNotesPage` and `UsersAdminPage` own their own local state with server-provided initial data.
+`BoardNotesPage`, `RoadmapsPage` and `UsersAdminPage` own their own local state with server-provided initial data. `RoadmapsPage` keeps two copies of the open roadmap, `saved` and `draft`; all edits go to `draft`, and it is "dirty" while the two differ.
 
 ---
 
@@ -430,6 +434,7 @@ Child components are **presentational** — they receive callbacks and render UI
 | Task `notes` | TaskTracker `handleNoteChange` | `PATCH /api/tasks/[id]` |
 | Custom column values | TaskTracker `handleCustomFieldChange` | `PATCH /api/tasks/[id]` |
 | Sticky note content | BoardNotesPage `handleContentChange` | `PATCH .../notes/[noteId]` |
+| Roadmap (whole document) | RoadmapsPage `save`, only on the Save button — no auto-save | `PUT .../roadmaps/[roadmapId]` |
 
 On error: revert local state + error toast.
 
@@ -567,6 +572,24 @@ Custom columns: fixed **140 px** width.
 | + פתק חדש | Create button |
 | פתק חדש נוצר | Success toast |
 
+### Roadmaps page
+
+The only English, left-to-right page. `RoadmapsPage` wraps its content in `<main dir="ltr" lang="en">`; the shared `Header` above it stays Hebrew. Its modals pass `closeSide="right"` and `closeLabel="Close"` to `Modal`.
+
+| String | Context |
+|--------|---------|
+| מפות דרכים | Roadmaps link on the board (tooltip, Hebrew) |
+| ← Back to board | Back link |
+| Roadmaps — {name} | Page title |
+| + New roadmap / + Add row | Create buttons |
+| Days / Months | Column resolution toggle |
+| Rows (shown/total) | Show / hide rows menu |
+| Unsaved changes | Tag while the draft differs from the stored roadmap; also the guard modal title |
+| Save / Discard changes / Cancel | Guard modal buttons |
+| Roadmap saved | Success toast |
+
+Components (`src/components/roadmaps/`): `RoadmapsPage` (state, toolbar, save, unsaved guard), `RoadmapTimeline` (header, rows, bars, milestones, pointer drag and resize), `RoadmapItemModal` (bar / milestone form and row form), `RoadmapDialogs` (create, delete, unsaved changes), `RoadmapColorPicker`, `roadmapStyles.ts` (color classes). The board link uses `ui/RoadmapIcon` (inline SVG).
+
 ### Users page
 
 | String | Context |
@@ -615,6 +638,7 @@ Build UI in this sequence (matches backend phases in [Architecture](ARCHITECTURE
 - [ ] Admin sees edit controls; viewer does not
 - [ ] Drag handles appear only when reorder allowed
 - [ ] Notes icon badge shows count; links to correct project
+- [ ] Roadmaps icon badge shows count; page is English and left to right; edits are lost unless Save is pressed
 - [ ] Sticky notes: drag/resize on desktop; stacked on mobile
 - [ ] Toasts appear bottom-right for success/error flows
 - [ ] All modals trap scroll and close on X

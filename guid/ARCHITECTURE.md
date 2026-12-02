@@ -34,6 +34,7 @@ src/
 ├── app/
 │   ├── api/              # Route handlers (REST)
 │   ├── notes/page.tsx    # Sticky notes page (server gate)
+│   ├── roadmaps/page.tsx # Roadmaps page (server gate)
 │   ├── users/page.tsx    # User admin (server gate)
 │   ├── page.tsx          # Home / login / board
 │   ├── layout.tsx        # RTL shell, theme, toasts
@@ -43,7 +44,7 @@ src/
 │   ├── usePresence.ts
 │   └── useTaskTableColumns.ts
 └── lib/
-    ├── models/           # Mongoose schemas (7 models)
+    ├── models/           # Mongoose schemas (8 models)
     ├── auth.ts           # JWT, cookies, guards
     ├── password.ts       # scrypt hash/verify
     ├── mongodb.ts        # Cached connection
@@ -52,6 +53,8 @@ src/
     ├── projects.ts       # Project CRUD
     ├── customColumns.ts  # Column CRUD
     ├── boardNotes.ts     # Sticky note CRUD
+    ├── roadmaps.ts       # Roadmap CRUD and validation
+    ├── roadmapDates.ts   # Day maths and timeline layout (no date library)
     ├── users.ts          # User CRUD
     ├── sessions.ts       # Presence logic
     ├── api-client.ts     # Browser fetch helpers
@@ -161,7 +164,7 @@ All models use Mongoose `timestamps: true`. Business IDs (`taskId`, `projectId`,
 | `name` | String | — | max 50, trimmed |
 | `sortOrder` | Number | `0` | indexed |
 
-Deleting a project removes its tasks, custom columns, and board notes.
+Deleting a project removes its tasks, custom columns, board notes, and roadmaps.
 
 ### Task
 
@@ -210,6 +213,28 @@ Deleting a column removes `customFields.{columnId}` from all project tasks.
 | `zIndex` | Number | `1` | bumped on drag |
 
 Namespace `BoardNote` is distinct from `Task.notes`.
+
+### Roadmap
+
+One document per roadmap; rows, bars and milestones are nested inside it.
+
+| Field | Type | Default | Notes |
+|-------|------|---------|-------|
+| `roadmapId` | Number | — | unique, indexed |
+| `projectId` | Number | — | indexed |
+| `name` | String | — | max 80, trimmed |
+| `resolution` | String | `months` | `days` \| `months` |
+| `rangeStart`, `rangeEnd` | String | — | `YYYY-MM-DD`; the dates shown |
+| `rows[]` | Subdocuments | `[]` | `id`, `title`, `color`, `hidden`, `bars[]`, `milestones[]` |
+| `rows[].bars[]` | Subdocuments | `[]` | `id`, `title`, `start`, `end` (inclusive), `color`, `description`, `owner` |
+| `rows[].milestones[]` | Subdocuments | `[]` | `id`, `title`, `date` |
+| `updatedAt` | Date | — | also the version checked on save |
+
+**Rules:**
+
+- Row, bar and milestone ids are strings made in the browser; the subdocuments have no Mongo `_id`
+- Dates are stored as calendar-day strings and handled as UTC day numbers (`roadmapDates.ts`), so time zones cannot shift them
+- Saving replaces the whole document with `findOneAndUpdate` filtered on the `updatedAt` the editor loaded; a mismatch returns `409` instead of overwriting another admin's save
 
 ### VisitorSession
 
@@ -306,6 +331,7 @@ Build in this order. Each phase should compile and run before starting the next.
 | 8 | Users and board permissions: `/users` page, `allowedProjectIds` filtering |
 | 9 | Presence: sync API, heartbeat hook, online users strip |
 | 10 | Import/export: JSON download and append import |
+| 11 | Roadmaps: `/roadmaps` page, timeline in days or months, bars and milestones, explicit Save |
 
 ---
 

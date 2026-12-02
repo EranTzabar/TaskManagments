@@ -113,6 +113,76 @@ export interface BoardNoteUpdatePayload {
   zIndex?: number;
 }
 
+export type RoadmapResolution = "days" | "months";
+
+export type RoadmapColor =
+  | "teal"
+  | "cyan"
+  | "pink"
+  | "indigo"
+  | "amber"
+  | "emerald"
+  | "rose"
+  | "slate";
+
+/** Dates are calendar days in `YYYY-MM-DD` form; `end` is inclusive. */
+export interface RoadmapBar {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  color: RoadmapColor;
+  description: string;
+  owner: string;
+}
+
+export interface RoadmapMilestone {
+  id: string;
+  title: string;
+  date: string;
+}
+
+export interface RoadmapRow {
+  id: string;
+  title: string;
+  color: RoadmapColor;
+  hidden: boolean;
+  bars: RoadmapBar[];
+  milestones: RoadmapMilestone[];
+}
+
+export interface Roadmap {
+  roadmapId: number;
+  projectId: number;
+  name: string;
+  resolution: RoadmapResolution;
+  rangeStart: string;
+  rangeEnd: string;
+  rows: RoadmapRow[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RoadmapSummary {
+  roadmapId: number;
+  name: string;
+  updatedAt: string;
+}
+
+export interface RoadmapCreatePayload {
+  name: string;
+}
+
+/** Full replacement of a roadmap. `updatedAt` is the version the editor loaded. */
+export interface RoadmapSavePayload {
+  name: string;
+  resolution: RoadmapResolution;
+  rangeStart: string;
+  rangeEnd: string;
+  rows: RoadmapRow[];
+  updatedAt: string;
+}
+
 export interface Task {
   taskId: number;
   title: string;

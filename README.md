@@ -17,6 +17,7 @@ Built with Next.js 14, React 18, TypeScript, Tailwind CSS, and MongoDB (Mongoose
 - **Custom columns** — Admins can add extra fields per board (text, number, date, or link).
 - **Import / export** — Admins can import and export tasks as JSON, including bulk select and delete.
 - **Sticky notes** — Shared canvas per board (`/notes`), with colors, drag, and resize.
+- **Roadmaps** — Timeline roadmaps per board (`/roadmaps`): rows of colored bars and milestones over days or months, saved only when you press Save.
 - **Users and roles** — Admins (`מנהל`) have full edit access and can allow each viewer to create tasks, delete tasks, or archive them. User management is at `/users`.
 - **Hebrew RTL** — UI is Hebrew, right-to-left, with light and dark theme.
 - **Presence** — Header shows who is currently online.
@@ -40,7 +41,7 @@ The app does not run without a reachable MongoDB instance.
   - Local example: `mongodb://127.0.0.1:27017/tasks-tracker`
   - Atlas example: `mongodb+srv://USER:PASSWORD@cluster.mongodb.net/tasks-tracker`
 - **Must be running** before `npm run dev` or any `scripts/` command. If MongoDB is down, the app throws `Please define the MONGODB_URI environment variable` (missing env) or a connection error (server unreachable).
-- **Collections** are created automatically by Mongoose on first write. No manual schema migration is required. Models include tasks, projects, users, sessions, board notes, custom columns, and presence.
+- **Collections** are created automatically by Mongoose on first write. No manual schema migration is required. Models include tasks, projects, users, sessions, board notes, roadmaps, custom columns, and presence.
 - **Auth:** no MongoDB username is required for a default local install. Atlas (and secured local servers) need credentials in the URI.
 - **Replica set:** not required for local development. Atlas clusters already provide one.
 

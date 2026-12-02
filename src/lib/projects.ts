@@ -1,5 +1,6 @@
 import { deleteCustomColumnsForProject } from "./customColumns";
 import { deleteBoardNotesForProject } from "./boardNotes";
+import { deleteRoadmapsForProject } from "./roadmaps";
 import { connectDB } from "./mongodb";
 import ProjectModel from "./models/Project";
 import TaskModel from "./models/Task";
@@ -159,6 +160,7 @@ export async function deleteProject(projectId: number): Promise<void> {
   await TaskModel.deleteMany({ projectId });
   await deleteCustomColumnsForProject(projectId);
   await deleteBoardNotesForProject(projectId);
+  await deleteRoadmapsForProject(projectId);
   await ProjectModel.deleteOne({ projectId });
 }
 

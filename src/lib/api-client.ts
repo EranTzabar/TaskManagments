@@ -7,6 +7,10 @@ import {
   BoardNote,
   BoardNoteCreatePayload,
   BoardNoteUpdatePayload,
+  Roadmap,
+  RoadmapCreatePayload,
+  RoadmapSavePayload,
+  RoadmapSummary,
   SessionUser,
   Task,
   UserCreatePayload,
@@ -313,6 +317,88 @@ export async function deleteBoardNoteApi(projectId: number, noteId: number): Pro
 
   if (!response.ok) {
     throw new CreateTaskError(data.error ?? "Failed to delete note", response.status);
+  }
+}
+
+export async function fetchRoadmaps(projectId: number): Promise<RoadmapSummary[]> {
+  const response = await fetch(`/api/projects/${projectId}/roadmaps`, {
+    cache: "no-store",
+    ...fetchOptions,
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch roadmaps");
+  }
+
+  const data = (await response.json()) as { roadmaps: RoadmapSummary[] };
+  return data.roadmaps;
+}
+
+async function readRoadmapResponse(response: Response, fallback: string): Promise<Roadmap> {
+  const data = (await response.json().catch(() => ({}))) as {
+    roadmap?: Roadmap;
+    error?: string;
+  };
+
+  if (!response.ok) {
+    throw new CreateTaskError(data.error ?? fallback, response.status);
+  }
+
+  if (!data.roadmap) {
+    throw new CreateTaskError(fallback, 500);
+  }
+
+  return data.roadmap;
+}
+
+export async function fetchRoadmap(projectId: number, roadmapId: number): Promise<Roadmap> {
+  const response = await fetch(`/api/projects/${projectId}/roadmaps/${roadmapId}`, {
+    cache: "no-store",
+    ...fetchOptions,
+  });
+
+  return readRoadmapResponse(response, "Failed to load roadmap");
+}
+
+export async function createRoadmapApi(
+  projectId: number,
+  payload: RoadmapCreatePayload
+): Promise<Roadmap> {
+  const response = await fetch(`/api/projects/${projectId}/roadmaps`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    ...fetchOptions,
+  });
+
+  return readRoadmapResponse(response, "Failed to create roadmap");
+}
+
+export async function saveRoadmapApi(
+  projectId: number,
+  roadmapId: number,
+  payload: RoadmapSavePayload
+): Promise<Roadmap> {
+  const response = await fetch(`/api/projects/${projectId}/roadmaps/${roadmapId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    ...fetchOptions,
+  });
+
+  return readRoadmapResponse(response, "Failed to save roadmap");
+}
+
+export async function deleteRoadmapApi(projectId: number, roadmapId: number): Promise<void> {
+  const response = await fetch(`/api/projects/${projectId}/roadmaps/${roadmapId}`, {
+    method: "DELETE",
+    ...fetchOptions,
+  });
+
+  const data = (await response.json().catch(() => ({}))) as { error?: string };
+
+  if (!response.ok) {
+    throw new CreateTaskError(data.error ?? "Failed to delete roadmap", response.status);
   }
 }
 

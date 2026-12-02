@@ -15,6 +15,7 @@ import {
   deleteTaskApi,
   fetchCustomColumns,
   fetchBoardNotes,
+  fetchRoadmaps,
   fetchArchivedTasks,
   fetchTasks,
   importTasksApi,
@@ -35,6 +36,7 @@ import {
 import ProjectListBar from "@/components/projects/ProjectListBar";
 import Header from "@/components/layout/Header";
 import Modal from "@/components/ui/Modal";
+import RoadmapIcon from "@/components/ui/RoadmapIcon";
 import { useToast } from "@/components/providers/Toast";
 import AddTaskModal, { AddTaskFormValues } from "./AddTaskModal";
 import DeleteSelectedTasksModal from "./DeleteSelectedTasksModal";
@@ -53,6 +55,7 @@ interface TaskTrackerProps {
   initialProjects: Project[];
   activeProjectId: number;
   initialBoardNotesCount?: number;
+  initialRoadmapsCount?: number;
   user: SessionUser;
 }
 
@@ -86,6 +89,7 @@ export default function TaskTracker({
   initialProjects,
   activeProjectId: initialActiveProjectId,
   initialBoardNotesCount = 0,
+  initialRoadmapsCount = 0,
   user,
 }: TaskTrackerProps) {
   const router = useRouter();
@@ -126,6 +130,7 @@ export default function TaskTracker({
   const [addTaskExpanded, setAddTaskExpanded] = useState(false);
   const [loading, setLoading] = useState(initialTasks.length === 0);
   const [boardNotesCount, setBoardNotesCount] = useState(initialBoardNotesCount);
+  const [roadmapsCount, setRoadmapsCount] = useState(initialRoadmapsCount);
 
   const noteTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
   const customFieldTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -204,8 +209,15 @@ export default function TaskTracker({
     setActiveProjectId(initialActiveProjectId);
     setTasks(initialTasks);
     setBoardNotesCount(initialBoardNotesCount);
+    setRoadmapsCount(initialRoadmapsCount);
     setLoading(false);
-  }, [initialActiveProjectId, initialBoardNotesCount, initialProjects, initialTasks]);
+  }, [
+    initialActiveProjectId,
+    initialBoardNotesCount,
+    initialProjects,
+    initialRoadmapsCount,
+    initialTasks,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
@@ -247,6 +259,29 @@ export default function TaskTracker({
     };
 
     void loadBoardNotesCount();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeProjectId]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadRoadmapsCount = async () => {
+      try {
+        const roadmaps = await fetchRoadmaps(activeProjectId);
+        if (!cancelled) {
+          setRoadmapsCount(roadmaps.length);
+        }
+      } catch {
+        if (!cancelled) {
+          setRoadmapsCount(0);
+        }
+      }
+    };
+
+    void loadRoadmapsCount();
 
     return () => {
       cancelled = true;
@@ -1147,6 +1182,19 @@ export default function TaskTracker({
                 {boardNotesCount > 0 ? (
                   <span className="absolute bottom-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-none text-white shadow-sm">
                     {boardNotesCount > 99 ? "99+" : boardNotesCount}
+                  </span>
+                ) : null}
+              </Link>
+              <Link
+                href={`/roadmaps?project=${activeProjectId}`}
+                title={roadmapsCount > 0 ? `מפות דרכים (${roadmapsCount})` : "מפות דרכים"}
+                aria-label={roadmapsCount > 0 ? `מפות דרכים (${roadmapsCount})` : "מפות דרכים"}
+                className="relative inline-flex items-center justify-center p-1 transition opacity-90 hover:opacity-100"
+              >
+                <RoadmapIcon className="h-8 w-8" />
+                {roadmapsCount > 0 ? (
+                  <span className="absolute bottom-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-none text-white shadow-sm">
+                    {roadmapsCount > 99 ? "99+" : roadmapsCount}
                   </span>
                 ) : null}
               </Link>

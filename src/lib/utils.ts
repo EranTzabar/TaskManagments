@@ -26,6 +26,28 @@ export const BOARD_NOTE_MIN_WIDTH = 160;
 export const BOARD_NOTE_MAX_WIDTH = 520;
 export const BOARD_NOTE_MAX_HEIGHT = 520;
 
+export const ROADMAP_RESOLUTIONS = ["days", "months"] as const;
+export const ROADMAP_COLORS = [
+  "teal",
+  "cyan",
+  "pink",
+  "indigo",
+  "amber",
+  "emerald",
+  "rose",
+  "slate",
+] as const;
+export const ROADMAP_NAME_MAX_LENGTH = 80;
+export const ROADMAP_ROW_TITLE_MAX_LENGTH = 40;
+export const ROADMAP_ITEM_TITLE_MAX_LENGTH = 80;
+export const ROADMAP_BAR_DESCRIPTION_MAX_LENGTH = 500;
+export const ROADMAP_BAR_OWNER_MAX_LENGTH = 40;
+export const ROADMAP_MAX_ROWS = 30;
+export const ROADMAP_MAX_BARS_PER_ROW = 100;
+export const ROADMAP_MAX_MILESTONES_PER_ROW = 100;
+export const ROADMAP_MAX_RANGE_DAYS = 366;
+export const ROADMAP_MAX_RANGE_MONTHS = 60;
+
 export function validateTaskTitle(title: string): string | null {
   const trimmed = title.trim();
   if (!trimmed) {

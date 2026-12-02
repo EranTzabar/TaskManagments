@@ -111,18 +111,27 @@ Click a project tab in the header. The URL updates to `/?project={id}` and the s
 | Export tasks | ⋮ menu → `ייצוא JSON` |
 | Add custom column | `+ הוסף עמודה` in the table header |
 | Manage sticky notes | Click notes icon → `/notes?project={id}` |
+| Manage roadmaps | Click roadmaps icon (next to the notes icon) → `/roadmaps?project={id}` |
 | Manage users | Header link → `/users` |
 
 ### Viewer workflow
 
 - Browse tasks, filter, search, expand subtasks
 - Read sticky notes at `/notes`
+- Read roadmaps at `/roadmaps` (can show and hide rows on their own screen)
 - Cannot create, edit, delete, import, or reorder
 
 ### Sticky notes page
 
 - **Admin:** Create with `+ פתק חדש`, drag by header, resize from bottom-right corner, edit text by clicking the body, change color from swatches, delete with X
 - **Viewer:** Read-only stacked cards on mobile; read-only canvas on desktop
+
+### Roadmaps page
+
+The page is in English and runs left to right.
+
+- **Admin:** Create with `+ New roadmap` and pick a roadmap from the list. Set the name, `Days` / `Months` columns and the From / To range. Add rows with `+ Add row`; click a row name to rename, recolor or remove it, and use ▲ ▼ to reorder. Click an empty spot in a row to add a bar or a ★ milestone; click an item to edit it; drag a bar to move it or pull its ends to resize it. Use `Rows` to show or hide rows. **Nothing is stored until `Save` is pressed.**
+- **Viewer:** Read-only; can pick a roadmap and show or hide rows locally
 
 ### Theme
 
@@ -153,6 +162,8 @@ All three should complete without errors before deploying.
 | Export JSON | File downloads |
 | Import JSON | Tasks append |
 | Open `/notes` | Notes page loads; create and drag a note |
+| Open `/roadmaps`, create a roadmap, add a row and a bar, refresh without saving | Browser warns; after reload the row is gone |
+| Repeat and press `Save`, then refresh | Row and bar are still there |
 | Login as viewer | Read-only UI; no edit controls |
 | Restrict viewer to one board | Only that tab visible |
 | Toggle dark mode | Theme persists on reload |

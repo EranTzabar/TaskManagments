@@ -90,7 +90,7 @@ REST endpoints under `src/app/api/`. All routes return JSON unless noted.
 |---|---|
 | Guard | Admin |
 | Success | `200` — `{ "ok": true }` |
-| Side effects | Deletes all tasks, custom columns, and board notes for the project |
+| Side effects | Deletes all tasks, custom columns, board notes, and roadmaps for the project |
 
 ---
 
@@ -243,6 +243,51 @@ Base path: `/api/projects/[id]/notes`
 
 ---
 
+## Roadmaps
+
+Base path: `/api/projects/[id]/roadmaps`. A roadmap is stored as one document and is always saved as a whole. Error messages are in English because the roadmap page is English.
+
+### `GET /api/projects/[id]/roadmaps`
+
+| | |
+|---|---|
+| Guard | Auth + Project |
+| Success | `200` — `{ "roadmaps": RoadmapSummary[] }` (id, name, `updatedAt`; no rows) |
+
+### `POST /api/projects/[id]/roadmaps`
+
+| | |
+|---|---|
+| Guard | Admin + Project |
+| Body | `{ "name" }` |
+| Success | `201` — `{ "roadmap": Roadmap }` — empty, month view over the current year |
+
+### `GET /api/projects/[id]/roadmaps/[roadmapId]`
+
+| | |
+|---|---|
+| Guard | Auth + Project |
+| Success | `200` — `{ "roadmap": Roadmap }` |
+| Errors | `404` not found |
+
+### `PUT /api/projects/[id]/roadmaps/[roadmapId]`
+
+| | |
+|---|---|
+| Guard | Admin + Project |
+| Body | `{ "name", "resolution", "rangeStart", "rangeEnd", "rows", "updatedAt" }` — the full roadmap; `updatedAt` is the value the editor loaded |
+| Success | `200` — `{ "roadmap": Roadmap }` with a new `updatedAt` |
+| Errors | `400` validation, `404` not found, `409` the stored roadmap was saved by someone else since it was loaded |
+
+### `DELETE /api/projects/[id]/roadmaps/[roadmapId]`
+
+| | |
+|---|---|
+| Guard | Admin + Project |
+| Success | `200` — `{ "roadmapId": number }` |
+
+---
+
 ## Users
 
 ### `GET /api/users`
@@ -332,6 +377,31 @@ Base path: `/api/projects/[id]/notes`
 }
 ```
 
+### Roadmap
+
+Dates are calendar days as `YYYY-MM-DD`; a bar's `end` is inclusive.
+
+```typescript
+{
+  roadmapId: number;
+  projectId: number;
+  name: string;
+  resolution: "days" | "months";
+  rangeStart: string;
+  rangeEnd: string;
+  rows: {
+    id: string;            // made by the client
+    title: string;
+    color: RoadmapColor;   // teal | cyan | pink | indigo | amber | emerald | rose | slate
+    hidden: boolean;
+    bars: { id: string; title: string; start: string; end: string; color: RoadmapColor; description: string; owner: string }[];
+    milestones: { id: string; title: string; date: string }[];
+  }[];
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
 ### CustomColumn
 
 ```typescript
@@ -350,4 +420,4 @@ Base path: `/api/projects/[id]/notes`
 
 Browser-side wrappers live in `src/lib/api-client.ts`. Each function mirrors the routes above: sets credentials, parses JSON, throws on non-OK responses.
 
-Key exports: `login`, `logout`, `fetchTasks`, `createTask`, `updateTask`, `deleteTask`, `fetchProjects`, `fetchBoardNotes`, `createBoardNote`, `updateBoardNote`, `deleteBoardNote`, `syncPresence`, and user/column/import helpers.
+Key exports: `login`, `logout`, `fetchTasks`, `createTask`, `updateTask`, `deleteTask`, `fetchProjects`, `fetchBoardNotes`, `createBoardNote`, `updateBoardNote`, `deleteBoardNote`, `fetchRoadmaps`, `fetchRoadmap`, `createRoadmapApi`, `saveRoadmapApi`, `deleteRoadmapApi`, `syncPresence`, and user/column/import helpers.

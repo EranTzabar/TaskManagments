@@ -36,8 +36,8 @@ Open [http://localhost:3000](http://localhost:3000). Install, scripts, and troub
 
 | Path | What it holds |
 |---|---|
-| `src/app` | Pages (`/`, `/notes`, `/users`) and API routes under `src/app/api` |
-| `src/components` | React UI for the board, users, notes, columns, and layout |
+| `src/app` | Pages (`/`, `/notes`, `/roadmaps`, `/users`) and API routes under `src/app/api` |
+| `src/components` | React UI for the board, users, notes, roadmaps, columns, and layout |
 | `src/lib` | MongoDB models, auth, and task, project, and user logic |
 | `src/hooks` | Client hooks for presence and table columns |
 | `scripts` | `create-user`, `clear-tasks`, and `clear-sessions` |

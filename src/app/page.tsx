@@ -6,6 +6,7 @@ import { getAuthenticatedUserFromCookies } from "@/lib/auth";
 import { getProjectsForUser } from "@/lib/projectAccess";
 import { resolveActiveProjectId } from "@/lib/projects";
 import { getBoardNotes } from "@/lib/boardNotes";
+import { countRoadmaps } from "@/lib/roadmaps";
 import { getTasks } from "@/lib/tasks";
 import { getSessionUser } from "@/lib/users";
 import { Project, Task } from "@/lib/types";
@@ -49,11 +50,13 @@ export default async function Home({
 
   let tasks: Task[] = [];
   let boardNotesCount = 0;
+  let roadmapsCount = 0;
 
   try {
-    [tasks, boardNotesCount] = await Promise.all([
+    [tasks, boardNotesCount, roadmapsCount] = await Promise.all([
       getTasks(activeProjectId),
       getBoardNotes(activeProjectId).then((notes) => notes.length),
+      countRoadmaps(activeProjectId),
     ]);
   } catch (error) {
     console.error("Failed to load initial tasks:", error);
@@ -65,6 +68,7 @@ export default async function Home({
       initialProjects={projects}
       activeProjectId={activeProjectId}
       initialBoardNotesCount={boardNotesCount}
+      initialRoadmapsCount={roadmapsCount}
       user={sessionUser}
     />
   );

@@ -7,6 +7,9 @@ interface ModalProps {
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
+  /** Corner of the close button. Left suits the Hebrew pages, right the English ones. */
+  closeSide?: "left" | "right";
+  closeLabel?: string;
 }
 
 export default function Modal({
@@ -14,6 +17,8 @@ export default function Modal({
   onClose,
   children,
   className = "max-w-lg",
+  closeSide = "left",
+  closeLabel = "סגור",
 }: ModalProps) {
   useEffect(() => {
     if (open) {
@@ -36,8 +41,10 @@ export default function Modal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 left-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
-          aria-label="סגור"
+          className={`absolute top-4 ${
+            closeSide === "right" ? "right-4" : "left-4"
+          } text-slate-400 hover:text-slate-600 dark:hover:text-slate-300`}
+          aria-label={closeLabel}
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
