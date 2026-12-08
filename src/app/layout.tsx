@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Rubik } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ToastProvider } from "@/components/providers/Toast";
+import "@fontsource-variable/rubik";
 import "./globals.css";
-
-const rubik = Rubik({
-  subsets: ["hebrew", "latin"],
-  weight: ["300", "400", "500", "700"],
-});
 
 export const metadata: Metadata = {
   title: "לוח מעקב משימות",
@@ -21,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="he" dir="rtl" suppressHydrationWarning>
-      <body className={`${rubik.className} antialiased`}>
+      <body className="antialiased">
         <ThemeProvider>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
